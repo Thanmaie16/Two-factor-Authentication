@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Home</title>
+</head>
+
+<body>
+
+<!-- Theme Toggle -->
+<button class="theme-toggle" onclick="toggleTheme()">☀️ / 🌙</button>
+
+<div class="container">
+    <h2>Welcome, {{ user }}!</h2>
+
+    <p>You are successfully logged in.</p>
+
+    <a href="/logout" class="btn-link">Logout</a>
+</div>
+
+<!-- Theme Script -->
+<script>
+function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+}
+
+// Load saved theme
+document.documentElement.setAttribute(
+    "data-theme",
+    localStorage.getItem("theme") || "dark"
+);
+</script>
+
+</body>
+</html>

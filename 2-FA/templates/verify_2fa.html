@@ -1,0 +1,39 @@
+@app.route("/verify-2fa", methods=["GET", "POST"])
+def verify_2fa():
+    username = session.get("temp_user")
+    if not username:
+        return redirect("/login")
+
+    # Get secret for user
+    secret = users[username]["secret"]
+
+    # Re-generate QR code for the verification page
+    otp_uri = pyotp.totp.TOTP(secret).provisioning_uri(
+        name=username,
+        issuer_name="MyWebsite"
+    )
+
+    # Create QR image
+    qr = qrcode.make(otp_uri)
+    buff = io.BytesIO()
+    qr.save(buff, format="PNG")
+    qr_img = base64.b64encode(buff.getvalue()).decode("utf-8")
+    qr_code = f"data:image/png;base64,{qr_img}"
+
+    # When user submits verification code
+    if request.method == "POST":
+        code = request.form["code"]
+        totp = pyotp.TOTP(secret)
+
+        if totp.verify(code):
+            session["user"] = username
+            return redirect("/")
+        else:
+            return "Invalid code"
+
+    # Show page with QR + secret
+    return render_template(
+        "verify_2fa.html",
+        qr_code=qr_code,
+        secret=secret
+    )

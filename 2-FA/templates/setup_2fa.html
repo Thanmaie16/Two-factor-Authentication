@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Setup 2FA</title>
+</head>
+
+<body>
+<!-- Theme Toggle -->
+<button class="theme-toggle" onclick="toggleTheme()">☀️ / 🌙</button>
+
+<div class="container">
+
+    <h2>Set Up Two-Factor Authentication</h2>
+    <p>Scan the QR Code using Authenticator:</p>
+
+    <img src="data:image/png;base64,{{ qr_img }}" 
+         alt="QR Code"
+         style="width:200px; margin:20px auto; display:block;">
+
+    <p>Or enter this key manually:</p>
+    <h3 style="word-break: break-all; margin-bottom: 20px;">{{ secret }}</h3>
+
+    <form method="POST" autocomplete="off">
+        <input type="text" 
+               name="code" 
+               placeholder="Enter 6-digit code" 
+               required 
+               maxlength="6"
+               inputmode="numeric"
+               autocomplete="off">
+
+        <button type="submit">Verify</button>
+    </form>
+
+</div>
+
+<!-- Theme Script -->
+<script>
+function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+}
+
+// load saved theme
+document.documentElement.setAttribute(
+    "data-theme",
+    localStorage.getItem("theme") || "dark"
+);
+</script>
+
+</body>
+</html>
